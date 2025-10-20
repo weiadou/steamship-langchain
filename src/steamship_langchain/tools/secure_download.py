@@ -13,6 +13,7 @@ Example
 >>> signer.verify_url(signed)  # True before expiration
 True
 """
+
 from __future__ import annotations
 
 import base64
@@ -21,7 +22,7 @@ import time
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import Optional
-from urllib.parse import urlencode, urlparse, urlunparse, parse_qsl
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 
 @dataclass
@@ -109,7 +110,9 @@ class HmacURLSigner:
 
         # Recompute signature against URL with the same query (including other params)
         # We must exclude the signature itself from the signature base.
-        filtered_query = {k: v for k, v in query.items() if k not in {self.param_name, self.expires_param}}
+        filtered_query = {
+            k: v for k, v in query.items() if k not in {self.param_name, self.expires_param}
+        }
         rebuilt = urlunparse(parsed._replace(query=urlencode(filtered_query)))
         expected = self._sign(self._signature_base(rebuilt, expires))
         return hmac.compare_digest(expected, token)
