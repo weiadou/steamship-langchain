@@ -42,6 +42,8 @@ Initial support is offered for the following (with more to follow soon):
 - Tools
   - Search:
     - An adapter is provided for Steamship's SERPAPI integration (`SteamshipSERP`)
+  - Security:
+    - HMAC-based URL signer for time-bound download links (`steamship_langchain.tools.HmacURLSigner`)
 - Memory
   - Chat History (`steamship_langchain.memory.ChatMessageHistory`)
 - VectorStores
@@ -57,6 +59,7 @@ Initial support is offered for the following (with more to follow soon):
       - Sphinx documentation sites: `steamship_langchain.file_loaders.SphinxSiteLoader` (and others)
       - YouTube videos: `steamship_langchain.file_loaders.YouTubeFileLoader`
       - Various text and image formats: `steamship_langchain.file_loaders.UnstructuredFileLoader`
+      - Web pages with signed downloads: `steamship_langchain.file_loaders.LibulibuFileLoader`
 
 ## 📖 Documentation
 Please see our [here](https://steamship-langchain.readthedocs.org/) for full documentation on:
@@ -72,6 +75,7 @@ Here are a few examples of using LangChain on Steamship:
 - [ChatBot](#chatbot)
 - [Summarize Audio](#summarize-audio--async-chaining-)
 - [Question Answering With Sources](#question-answering-with-sources--embeddings-)
+- [Scrape web pages and sign download links](#scrape-web-pages-and-sign-download-links)
 
 The examples use temporary workspaces to provide full cleanup during experimentation.
 [Workspaces](https://docs.steamship.com/workspaces/index.html) provide a unit of tenant isolation within Steamship.
@@ -344,6 +348,57 @@ Deploying LangChain apps on Steamship is simple: `ship it`.
 From your package directory (where your `api.py` lives), you can issue the `ship it` command to generate a manifest file and push your package to Steamship. You may then use the Steamship SDK to create instances of your package in Workspaces as best fits your needs.
 
 More on deployment and Workspaces can be found in [our docs](https://docs.steamship.com/).
+
+### Scrape web pages and sign download links
+
+This example shows how to fetch a web page, store it as a Steamship File, and attach time-bound, HMAC-signed download links as tags on the File. These links can then be surfaced to clients for secure, temporary access.
+
+Server snippet
+
+```python
+from steamship import Steamship
+from steamship_langchain.file_loaders import LibulibuFileLoader
+from steamship_langchain.tools import HmacURLSigner
+
+@post("/scrape_and_sign")
+def scrape_and_sign(self, url: str) -> str:
+    signer = HmacURLSigner(secret="YOUR-SECRET", expires_in_seconds=3600)
+    loader = LibulibuFileLoader(client=self.client, signer=signer, allowed_extensions={".zip", ".mp4", ".pdf"})
+    files = loader.load(url)
+    file = files[0]
+
+    # Collect signed links from tags
+    signed = []
+    for tag in file.tags:
+        if tag.kind == "encrypted-download":
+            signed.append(tag.value.get("signed_url"))
+
+    return "\n".join(signed)
+```
+
+Client snippet
+
+```python
+with Steamship.temporary_workspace() as client:
+    api = client.use("my-langchain-app")
+    url = "https://example.com/some-page-with-downloads"
+    links = api.invoke("/scrape_and_sign", url=url)
+    print(links)
+```
+
+Verification example
+
+```python
+from steamship_langchain.tools import HmacURLSigner
+
+signer = HmacURLSigner(secret="YOUR-SECRET")
+print(signer.verify_url("https://cdn.example.com/file.zip?token=...&expires=..."))
+```
+
+Notes
+- Keep the secret safe. Rotate periodically.
+- Use include_path_only=True if your CDN rewrites hosts/schemes.
+- Customize allowed_extensions to filter which links are treated as downloads.
 
 ## Feedback and Support
 

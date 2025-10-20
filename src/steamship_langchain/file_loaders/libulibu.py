@@ -16,9 +16,7 @@ from typing import Any, Dict, Iterable, List, Optional
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
-from steamship import Block, File, MimeTypes, Steamship, Tag
-from steamship.data import TagKind  # noqa: F401
-from steamship.data.tags.tag_constants import ProvenanceTag  # noqa: F401
+from steamship import Block, File, MimeTypes, Tag
 
 from steamship_langchain.file_loaders import BaseFileLoader
 from steamship_langchain.file_loaders import add_tags_to_file_from_url as _add_tags
