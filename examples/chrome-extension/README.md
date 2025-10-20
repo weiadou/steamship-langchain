@@ -16,3 +16,8 @@ Backend requirements
 - Enable CORS for the extension origin
 
 Example backend provided under server/ using FastAPI.
+
+Build a ZIP for GitHub releases
+- python build_zip.py --out dist/chrome-extension.zip
+- Upload the ZIP to a GitHub Release
+- Users can download, unzip, then Load unpacked in chrome://extensions
