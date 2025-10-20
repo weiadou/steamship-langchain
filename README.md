@@ -376,6 +376,9 @@ def scrape_and_sign(self, url: str) -> str:
     return "\n".join(signed)
 ```
 
+Chrome extension
+- A Chrome extension is provided under examples/chrome-extension. Load it unpacked in Chrome and set API Base to your signing backend (for example, the FastAPI server under examples/chrome-extension/server).
+
 Client snippet
 
 ```python
