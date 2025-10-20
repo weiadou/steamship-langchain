@@ -13,6 +13,7 @@ from steamship_langchain.file_loaders.base import (
 )
 from steamship_langchain.file_loaders.directory import DirectoryLoader
 from steamship_langchain.file_loaders.github import GitHubRepositoryLoader
+from steamship_langchain.file_loaders.libulibu import LibulibuFileLoader
 from steamship_langchain.file_loaders.sphinx import (
     ReadTheDocsLoader,
     SphinxSiteLoader,
@@ -28,6 +29,7 @@ __all__ = [
     "DirectoryLoader",
     "generate_file_tags",
     "GitHubRepositoryLoader",
+    "LibulibuFileLoader",
     "ReadTheDocsLoader",
     "SphinxSiteSectionLoader",
     "SphinxSiteLoader",
