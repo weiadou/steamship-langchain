@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Signed Downloads - Options</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 24px; }
+      label { display: block; margin: 12px 0 4px; }
+      input[type="text"] { width: 480px; max-width: 100%; padding: 6px 8px; }
+      .hint { color: #666; font-size: 12px; }
+      button { margin-top: 16px; padding: 8px 12px; }
+    </style>
+  </head>
+  <body>
+    <h2>Signed Download Link Rewriter</h2>
+    <label>API Base URL</label>
+    <input id="apiBase" type="text" placeholder="https://your-backend.example.com" />
+    <div class="hint">Your server must expose a CORS-enabled endpoint that signs URLs.</div>
+
+    <label>API Key (optional)</label>
+    <input id="apiKey" type="text" placeholder="sent as x-api-key header" />
+
+    <label>Sign Path</label>
+    <input id="signPath" type="text" value="/sign" />
+
+    <button id="save">Save</button>
+
+    <script src="options.js"></script>
+  </body>
+</html>
